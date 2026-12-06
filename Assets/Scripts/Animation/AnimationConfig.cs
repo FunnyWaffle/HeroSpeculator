@@ -2,7 +2,7 @@
 
 namespace Assets.Scripts.Animation
 {
-    [CreateAssetMenu(fileName = "AnimationConfig", menuName = "Config")]
+    [CreateAssetMenu(fileName = nameof(AnimationConfig), menuName = "Config/" + nameof(AnimationConfig))]
     public class AnimationConfig : ScriptableObject
     {
         [SerializeField] private AnimationClip _clip;

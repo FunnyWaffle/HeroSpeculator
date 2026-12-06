@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Assets.Scripts.Animation
 {
     [Serializable]
-    public class AnimationController
+    public class AnimationController : IAnimationController
     {
         private const float MinSpeedMultiplier = 0.1f;
         private const float MinDuration = 0.01f;
@@ -22,9 +22,6 @@ namespace Assets.Scripts.Animation
 
         private float _beforeSpeed;
         private float _afterSpeed;
-
-        private float _requestedDuration;
-        private float _animationTimeError;
 
         private bool _isStarted;
 
@@ -54,7 +51,7 @@ namespace Assets.Scripts.Animation
 
             _timer = new Timer(0f);
 
-            //_animationEventListener.EventPerformed += OnKeyPointReached;
+            _animationEventListener.EventPerformed += OnKeyPointReached;
         }
 
         public void Update(float deltaTime)
@@ -67,8 +64,6 @@ namespace Assets.Scripts.Animation
             _isStarted = true;
 
             var animationError = GetRemainingAnimationTime();
-
-            _requestedDuration = keyFrameTime;
 
             var targetKeyTime = Mathf.Max(
                 keyFrameTime - animationError,
@@ -104,8 +99,6 @@ namespace Assets.Scripts.Animation
         {
             if (!_isStarted)
                 return;
-
-            _animationTimeError = _timer.RemainingTime;
 
             _animator.SetFloat(
                 _keyConfig.SpeedMultiplierHash,
