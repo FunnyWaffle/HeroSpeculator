@@ -260,6 +260,9 @@ MonoBehaviour:
     _collider: {fileID: 2738394439956370565}
   _animator: {fileID: 1737956880756083130}
   _target: {fileID: 0}
+  _aim:
+    _target: {fileID: 0}
+    _error: 0
 --- !u!4 &7313808636375960534 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1721781328063039126, guid: e7245bc19a12a91449caa8e85a4804ab, type: 3}
@@ -276,6 +279,10 @@ PrefabInstance:
     - target: {fileID: 3531937366093068781, guid: 82265a6ec6e53a74486f316ae0396608, type: 3}
       propertyPath: m_Name
       value: Model
+      objectReference: {fileID: 0}
+    - target: {fileID: 3531937366093068781, guid: 82265a6ec6e53a74486f316ae0396608, type: 3}
+      propertyPath: m_Layer
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 4199649528381940567, guid: 82265a6ec6e53a74486f316ae0396608, type: 3}
       propertyPath: m_LocalPosition.x
