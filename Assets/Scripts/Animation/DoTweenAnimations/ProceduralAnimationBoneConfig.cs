@@ -10,9 +10,6 @@ namespace Assets.Scripts.Animation.DoTweenAnimations
         [SerializeField] private ProceduralAnimationBoneConfigData _data;
         [SerializeField] private Transform[] _bonesToCompensationDisplacement;
         [SerializeField] private Transform[] _bonesToCompensationRotation;
-        [SerializeField] private Transform _fixationPoint;
-
-        private Vector3 _offsetFromFixationPoint;
 
         public Transform Bone => _bone;
         public ProceduralAnimationSequenceElement[] DisplacementSequence
@@ -27,10 +24,6 @@ namespace Assets.Scripts.Animation.DoTweenAnimations
             _data.Initialize();
 
             InitialRotation = _bone.eulerAngles;
-
-            if (_fixationPoint)
-                _offsetFromFixationPoint =
-                    _bone.position - _fixationPoint.position;
         }
 
         public bool TryGetRotationSequence(
@@ -52,19 +45,6 @@ namespace Assets.Scripts.Animation.DoTweenAnimations
         {
             bones = _bonesToCompensationDisplacement;
             return ValidateCollection(bones);
-        }
-
-        public bool TryGetFixationPoint(
-           out Transform point,
-           out Vector3 offset)
-        {
-            point = _fixationPoint;
-            offset = _offsetFromFixationPoint;
-
-            if (!point)
-                return false;
-
-            return true;
         }
 
         private bool ValidateCollection<T>(T[] collection)

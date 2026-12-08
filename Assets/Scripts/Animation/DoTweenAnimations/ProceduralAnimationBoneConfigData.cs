@@ -20,12 +20,23 @@ namespace Assets.Scripts.Animation.DoTweenAnimations
 
         public void Initialize()
         {
+            var foundKey = false;
+
             var totalduration = 0f;
 
             if (_rotationSequence != null)
                 foreach (var element in _rotationSequence)
                 {
                     totalduration += element.Duration;
+
+                    if (element.IsKey)
+                    {
+                        if (foundKey)
+                            throw new Exception(
+                                "There must be only one key in a sequence.");
+
+                        foundKey = element.IsKey;
+                    }
                 }
 
             TotalDuration = totalduration;
@@ -34,6 +45,15 @@ namespace Assets.Scripts.Animation.DoTweenAnimations
                 foreach (var element in _displacementSequence)
                 {
                     totalduration += element.Duration;
+
+                    if (element.IsKey)
+                    {
+                        if (foundKey)
+                            throw new Exception(
+                                "There must be only one key in a sequence.");
+
+                        foundKey = element.IsKey;
+                    }
                 }
 
             TotalDuration = Mathf.Max(TotalDuration, totalduration);
@@ -46,9 +66,11 @@ namespace Assets.Scripts.Animation.DoTweenAnimations
         [SerializeField] private float _duration;
         [SerializeField] private Vector3 _value;
         [SerializeField] private Ease _ease;
+        [SerializeField] private bool _isKey;
 
         public float Duration => _duration;
         public Vector3 Value => _value;
         public Ease Ease => _ease;
+        public bool IsKey => _isKey;
     }
 }

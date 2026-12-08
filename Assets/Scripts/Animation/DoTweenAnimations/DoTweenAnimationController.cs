@@ -110,77 +110,11 @@ namespace Assets.Scripts.Animation.DoTweenAnimations
             Transform bone,
             ProceduralAnimationBoneConfig config)
         {
-            var hasFixationPoint = config.TryGetFixationPoint(
-                 out var point,
-                 out var offset);
-
-            if (hasFixationPoint)
-            {
-                var tweener = DOVirtual.Float(
-                    0f,
-                    1f,
-                    _config.TotalDuration,
-                    t =>
-                {
-                    bone.position =
-                    point.position
-                    + offset;
-                });
-
-                AddDisplacementCompensation(
-                    tweener,
-                    bone,
-                    config);
-
-                _sequence.Join(tweener);
-            }
 
             if (!config.TryGetDisplacementSequence(out _))
                 return;
 
-            if (hasFixationPoint)
-                MoveFixationPoint(point, config);
-            else
-                MoveBone(bone, config);
-        }
-
-        private void MoveFixationPoint(
-            Transform fixationPoint,
-            ProceduralAnimationBoneConfig config)
-        {
-            var displacementSequence = config.DisplacementSequence;
-            var sequenceLength = displacementSequence.Length;
-
-            var innerSequence = DOTween.Sequence();
-
-            var fixationPointPosition = fixationPoint.position;
-
-            for (int i = 0; i < sequenceLength; i++)
-            {
-                var displacement = displacementSequence[i];
-
-                var targetPositionOffset =
-                    displacement.Value;
-
-                if (targetPositionOffset != Vector3.zero)
-                {
-                    var targetMove =
-                        fixationPointPosition
-                        + targetPositionOffset;
-
-                    innerSequence.Append(
-                        fixationPoint.DOMove(
-                        targetMove,
-                        2f)
-                        .SetEase(displacement.Ease));
-
-                    fixationPointPosition = targetMove;
-                }
-                else
-                    innerSequence.AppendInterval(2f);
-            }
-
-            _sequence.Join(innerSequence);
+            MoveBone(bone, config);
         }
 
         private void MoveBone(
@@ -203,7 +137,9 @@ namespace Assets.Scripts.Animation.DoTweenAnimations
                     bonePosition
                     + targetPositionOffset;
 
-                var tweener = bone.DOMove(targetMove, 2f)
+                var tweener = bone.DOMove(
+                    targetMove,
+                    displacement.Duration)
                     .SetEase(displacement.Ease);
 
                 AddDisplacementCompensation(
