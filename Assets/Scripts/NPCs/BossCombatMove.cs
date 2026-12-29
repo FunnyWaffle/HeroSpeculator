@@ -11,25 +11,34 @@ namespace Assets.Scripts.NPCs
     {
         [SerializeField] private Timer _speed;
         [SerializeField] private Timer _cooldown;
-        [SerializeField] private AnimationController _animationController;
 
         private BossTargetFinder _targetFinder;
+        private AnimationController _animationController;
+        private AnimationPlayer _animationPlayer;
 
         private HeroTarget _target;
 
+        public virtual bool IsPerformedInPlace => false;
+
         protected bool IsReady => _cooldown.IsReady;
 
+        protected BossMover Mover { get; private set; }
+
         public event Action Performed;
+        public event Action Completed;
 
         public void Initialize(
-            Animator animator,
-            BossTargetFinder targetFinder)
+            BossTargetFinder targetFinder,
+            AnimationController animationController,
+            AnimationPlayer animationPlayer)
         {
             _targetFinder = targetFinder;
 
-            _animationController.Initialize(animator);
+            _animationController = animationController;
+            _animationPlayer = animationPlayer;
 
             _speed.Expired += OnActionPerformed;
+            _animationPlayer.Completed += AnimationCompleted;
         }
 
         public void Update(float deltaTime)
@@ -48,23 +57,42 @@ namespace Assets.Scripts.NPCs
                 && OnCanPerform();
         }
 
-        public void TryPerform(
-            HeroTarget target)
+        public void Schedule(HeroTarget target)
         {
             _target = target;
-
             _cooldown.Trigger();
             _speed.Trigger();
+        }
+
+        public void Execute()
+        {
             _animationController.Play(
-                _speed.Duration);
+                _animationPlayer,
+                _speed.RemainingTime);
 
             OnPerform();
+        }
+
+        public void AcquireMover(BossMover bossMover)
+        {
+            Mover = bossMover;
+            OnMoverAcquired();
+        }
+
+        public void ReleaseMover()
+        {
+            Mover = null;
         }
 
         private void OnActionPerformed()
         {
             OnPerformed(_target.Hero);
             Performed?.Invoke();
+        }
+
+        private void AnimationCompleted()
+        {
+            Completed?.Invoke();
         }
 
         protected bool TryGetCurrentTarget(out HeroController target)
@@ -87,6 +115,7 @@ namespace Assets.Scripts.NPCs
         protected virtual void OnPerform() { }
 
         protected virtual void OnUpdate() { }
+        protected virtual void OnMoverAcquired() { }
 
         protected abstract void OnPerformed(
             HeroController target);

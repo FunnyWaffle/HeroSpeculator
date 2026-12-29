@@ -6,16 +6,22 @@ namespace Assets.Scripts.NPCs
     public class BossMover : MonoBehaviour
     {
         [SerializeField] private NavMeshAgent _agent;
+        [SerializeField] private Animator _animator;
 
-        private int _targetPriority;
+        private readonly int _forwardSpeedHash = Animator.StringToHash("Forward Speed");
+
         private IMoveTarget _target;
         private Vector3 _targetLastPosition;
 
+        private bool _disabled = false;
+
         public float Radius => _agent.radius;
+        public Vector3 Velocity => _agent.velocity;
 
         private void Update()
         {
-            if (_target == null)
+            if (_disabled ||
+                _target == null)
                 return;
 
             var position = _target.Position;
@@ -25,19 +31,18 @@ namespace Assets.Scripts.NPCs
             {
                 SetDestination(position);
             }
+
+            _animator.SetFloat(_forwardSpeedHash,
+                Velocity.magnitude);
         }
 
         public bool TrySetTarget(
-            IMoveTarget moveTarget,
-            int priority)
+            IMoveTarget moveTarget)
         {
-            if (priority < _targetPriority
-                || priority < 0)
+            if (_disabled)
                 return false;
 
-            _targetPriority = priority;
             _target = moveTarget;
-            SetDestination(_target.Position);
 
             return true;
         }
@@ -50,10 +55,27 @@ namespace Assets.Scripts.NPCs
         public void Stop()
         {
             _target = null;
-            _targetPriority = 0;
 
             _agent.isStopped = true;
             _agent.ResetPath();
+        }
+
+        public Vector3 PositionUnderFeet()
+        {
+            Physics.Raycast(
+                _agent.nextPosition,
+                Vector3.down,
+                out var hit,
+                _agent.height,
+                ~LayerMask.GetMask("HitBox"),
+                QueryTriggerInteraction.Ignore);
+
+            return hit.point;
+        }
+
+        public void Disable()
+        {
+            _disabled = true;
         }
 
         private void SetDestination(Vector3 position)

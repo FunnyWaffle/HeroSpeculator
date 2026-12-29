@@ -1,4 +1,5 @@
-﻿using Assets.Scripts.Heroes.Control;
+﻿using Assets.Scripts.Animation;
+using Assets.Scripts.Heroes.Control;
 using Assets.Scripts.Projectiles;
 using Assets.Scripts.SpawnZones;
 using System;
@@ -13,29 +14,34 @@ namespace Assets.Scripts.NPCs
         [SerializeField] private float _pickUpRange;
         [SerializeField] private Transform _projectileSpawnPosition;
         [SerializeField] private RockSpawnZone _rockSpawnZone;
+        [SerializeField] private AnimatorController _animatorController;
 
         private Transform _transform;
         private Collider _collider;
-        private BossMover _mover;
 
         private Rock _rock;
 
         public void Initialize(
-            Animator animator,
+            AnimationController animationController,
             Transform transform,
-            BossMover mover,
             Collider collider,
             BossTargetFinder targetFinder)
         {
-            Initialize(animator, targetFinder);
+            _animatorController.Initialize();
+            Initialize(
+                targetFinder,
+                animationController,
+                _animatorController);
 
             _transform = transform;
-            _mover = mover;
             _collider = collider;
         }
 
         protected override void OnUpdate()
         {
+            if (Mover == null)
+                return;
+
             if (IsReady
                 && _rock == null
                 && _rockSpawnZone.TryReserveClosestRock(
@@ -47,7 +53,7 @@ namespace Assets.Scripts.NPCs
                     Allie.Boss,
                     _collider);
 
-                _mover.TrySetTarget(_rock, BossTargetPriorities.Rock);
+                Mover.TrySetTarget(_rock);
             }
         }
 
@@ -55,7 +61,7 @@ namespace Assets.Scripts.NPCs
         {
             _rock.Take(_projectileSpawnPosition);
 
-            _mover.SetRadius(3f);
+            Mover.SetRadius(3f);
         }
 
         protected override bool OnCanPerform() => CanPickupRock();
@@ -73,8 +79,8 @@ namespace Assets.Scripts.NPCs
             _rock.Throw(direction);
             _rock = null;
 
-            _mover.SetRadius(1.5f);
-            _mover.Stop();
+            Mover.SetRadius(1.5f);
+            Mover.Stop();
         }
 
         private bool CanPickupRock()
@@ -90,7 +96,7 @@ namespace Assets.Scripts.NPCs
 
             var pickRange =
                 _rock.GetBoundaryDistance(direction)
-                 + _mover.Radius
+                 + Mover.Radius
                  + _pickUpRange;
 
             return distance < pickRange;

@@ -1,4 +1,5 @@
-﻿using Assets.Scripts.Heroes.Control;
+﻿using Assets.Scripts.Animation;
+using Assets.Scripts.Heroes.Control;
 using System;
 using UnityEngine;
 
@@ -9,21 +10,33 @@ namespace Assets.Scripts.NPCs
     {
         [SerializeField] private float _damage = 10f;
         [SerializeField] private float _attackRange = 2.5f;
+        [SerializeField] private AnimatorController _animatorController;
 
         private Transform _transform;
 
         private float _attackRangeSqr;
 
         public void Initialize(
-            Animator animator,
+            AnimationController animationController,
             Transform transform,
             BossTargetFinder targetFinder)
         {
-            Initialize(animator, targetFinder);
+            _animatorController.Initialize();
+            Initialize(
+                targetFinder,
+                animationController,
+                _animatorController);
 
             _transform = transform;
 
             _attackRangeSqr = _attackRange * _attackRange;
+        }
+
+        protected override void OnUpdate()
+        {
+            if (Mover != null &&
+                TryGetCurrentTarget(out var target))
+                Mover.TrySetTarget(target);
         }
 
         protected override void OnPerformed(HeroController target)
