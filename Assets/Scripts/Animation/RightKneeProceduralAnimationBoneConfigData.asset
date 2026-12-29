@@ -15,5 +15,11 @@ MonoBehaviour:
   _rotationSequence: []
   _displacementSequence:
   - _duration: 2
-    _value: {x: 0.3, y: 0.4, z: -0.4}
+    _value: {x: 0.4, y: 0.4, z: -0.4}
+    _ease: 7
+  - _duration: 0.4
+    _value: {x: -0.1, y: -0.2, z: -0.2}
+    _ease: 7
+  - _duration: 1
+    _value: {x: -0.3, y: -0.2, z: -0.2}
     _ease: 7

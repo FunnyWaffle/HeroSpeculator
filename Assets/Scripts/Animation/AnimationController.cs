@@ -5,80 +5,57 @@ using UnityEngine;
 namespace Assets.Scripts.Animation
 {
     [Serializable]
-    public class AnimationController : IAnimationController
+    public class AnimationController
     {
         private const float MinSpeedMultiplier = 0.1f;
         private const float MinDuration = 0.01f;
 
-        [SerializeField] private string _parameterName;
-        [SerializeField] private AnimationConfig[] _animationSequence;
-        [SerializeField] private AnimationEventListener _animationEventListener;
+        [SerializeField] private Animator _animator;
 
-        private Animator _animator;
-        private Timer _timer;
+        private readonly Timer _timer = new(0f);
 
-        private int _parameterHash;
-        private AnimationConfig _keyConfig;
+        private AnimationPlayer _currentAnimationPlayer;
 
         private float _beforeSpeed;
         private float _afterSpeed;
-
-        private bool _isStarted;
-
-        public void Initialize(Animator animator)
-        {
-            _animator = animator;
-
-            _parameterHash = Animator.StringToHash(_parameterName);
-
-            int keyCount = 0;
-
-            foreach (var config in _animationSequence)
-            {
-                config.Initialize();
-                if (config.IsKey)
-                {
-                    _keyConfig = config;
-                    keyCount++;
-                }
-            }
-
-            if (keyCount != 1)
-            {
-                Debug.LogError(
-                    $"Expected exactly one key clip. Found: {keyCount}");
-            }
-
-            _timer = new Timer(0f);
-
-            _animationEventListener.EventPerformed += OnKeyPointReached;
-        }
 
         public void Update(float deltaTime)
         {
             _timer?.Tick(deltaTime);
         }
 
-        public void Play(float keyFrameTime)
+        public void Play(
+            AnimationPlayer animationPlayer,
+            float keyFrameTime)
         {
-            _isStarted = true;
+            animationPlayer.SetAnimator(_animator);
 
-            var animationError = GetRemainingAnimationTime();
+            AnimationInfo currentAnimationStateInfo;
+
+            if (_currentAnimationPlayer == null)
+                currentAnimationStateInfo = new AnimationInfo(0f, 0f);
+            else
+                currentAnimationStateInfo = _currentAnimationPlayer.GetActualAnimationInfo();
+
+            var animationError = GetRemainingAnimationTime(currentAnimationStateInfo);
+            _currentAnimationPlayer = animationPlayer;
 
             var targetKeyTime = Mathf.Max(
                 keyFrameTime - animationError,
                 MinDuration);
 
-            CalculateDurations(
-                out var beforeKeyDuration,
-                out var afterKeyDuration);
+            var targetAnimationStateInfo = _currentAnimationPlayer.GetActualAnimationInfo();
+
+            var totalDuration = targetAnimationStateInfo.TotalDuration;
+
+            var afterKeyDuration = totalDuration
+                - targetAnimationStateInfo.KeyTime;
+            var beforeKeyDuration = totalDuration - afterKeyDuration;
 
             CalculateSpeeds(
                 targetKeyTime,
                 beforeKeyDuration,
                 afterKeyDuration);
-
-            ApplySpeedMultipliers();
 
             var actualBeforeDuration =
                 beforeKeyDuration / _beforeSpeed;
@@ -86,77 +63,32 @@ namespace Assets.Scripts.Animation
             var actualAfterDuration =
                 afterKeyDuration / _afterSpeed;
 
-            var totalDuration =
+            var scaledTotalDuration =
                 actualBeforeDuration + actualAfterDuration;
 
-            _timer.Restart(totalDuration);
+            _timer.Restart(scaledTotalDuration);
 
-            _animator.ResetTrigger(_parameterHash);
-            _animator.SetTrigger(_parameterHash);
-        }
-
-        public void OnKeyPointReached()
-        {
-            if (!_isStarted)
-                return;
-
-            _animator.SetFloat(
-                _keyConfig.SpeedMultiplierHash,
+            _currentAnimationPlayer.Play(
+                _beforeSpeed,
                 _afterSpeed);
         }
 
-        private float GetRemainingAnimationTime()
+        private float GetRemainingAnimationTime(AnimationInfo state)
         {
-            var state = _animator.GetCurrentAnimatorStateInfo(1);
-
             var normalizedRemaining =
-                Mathf.Max(0f, 1f - state.normalizedTime);
+                Mathf.Max(0f, 1f - state.NormalizedTime);
 
             var effectiveSpeed =
-                _animator.speed *
-                state.speed *
-                state.speedMultiplier;
+                state.PlayerSpeed *
+                state.Speed *
+                state.SpeedMultiplier;
 
             if (effectiveSpeed <= 0f)
                 return 0f;
 
-            return state.length *
+            return state.Length *
                    normalizedRemaining /
                    effectiveSpeed;
-        }
-
-        private void CalculateDurations(
-            out float beforeKeyDuration,
-            out float afterKeyDuration)
-        {
-            beforeKeyDuration = 0f;
-            afterKeyDuration = 0f;
-
-            bool keyFound = false;
-
-            foreach (var config in _animationSequence)
-            {
-                if (!keyFound)
-                {
-                    if (config.IsKey)
-                    {
-                        beforeKeyDuration += config.KeyPoint;
-
-                        afterKeyDuration +=
-                            config.Length - config.KeyPoint;
-
-                        keyFound = true;
-                    }
-                    else
-                    {
-                        beforeKeyDuration += config.Length;
-                    }
-                }
-                else
-                {
-                    afterKeyDuration += config.Length;
-                }
-            }
         }
 
         private void CalculateSpeeds(
@@ -188,29 +120,6 @@ namespace Assets.Scripts.Animation
                 _afterSpeed = Mathf.Max(
                     afterKeyDuration / afterTargetDuration,
                     MinSpeedMultiplier);
-            }
-        }
-
-        private void ApplySpeedMultipliers()
-        {
-            bool keyFound = false;
-
-            foreach (var config in _animationSequence)
-            {
-                if (config.IsKey)
-                {
-                    keyFound = true;
-
-                    _animator.SetFloat(
-                        config.SpeedMultiplierHash,
-                        _beforeSpeed);
-                }
-                else
-                {
-                    _animator.SetFloat(
-                        config.SpeedMultiplierHash,
-                        keyFound ? _afterSpeed : _beforeSpeed);
-                }
             }
         }
     }

@@ -13,10 +13,16 @@ MonoBehaviour:
   m_Name: HipsProceduralAnimationBoneConfigData
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Animation.ProceduralAnimationBoneConfigData
   _rotationSequence:
-  - _duration: 0
+  - _duration: 2
     _value: {x: 0, y: 10, z: 0}
+    _ease: 7
+  - _duration: 0.4
+    _value: {x: 0, y: -10, z: 0}
     _ease: 7
   _displacementSequence:
   - _duration: 2
     _value: {x: 0.5, y: 0.3, z: 0}
+    _ease: 7
+  - _duration: 0.4
+    _value: {x: -0.5, y: -0.3, z: 0}
     _ease: 7

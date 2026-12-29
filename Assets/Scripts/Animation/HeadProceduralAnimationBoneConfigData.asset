@@ -16,4 +16,7 @@ MonoBehaviour:
   - _duration: 2
     _value: {x: 0, y: 0, z: 5}
     _ease: 0
+  - _duration: 0.5
+    _value: {x: 0, y: 0, z: -5}
+    _ease: 0
   _displacementSequence: []

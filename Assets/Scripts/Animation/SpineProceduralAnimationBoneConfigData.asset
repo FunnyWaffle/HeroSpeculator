@@ -14,9 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Animation.ProceduralAnimationBoneConfigData
   _rotationSequence:
   - _duration: 2
-    _value: {x: 2, y: 0, z: 0}
+    _value: {x: 10, y: 0, z: 0}
+    _ease: 7
+  - _duration: 0.5
+    _value: {x: -10, y: 0, z: -15}
+    _ease: 7
+  - _duration: 1
+    _value: {x: 0, y: 0, z: 15}
     _ease: 7
   _displacementSequence:
   - _duration: 2
     _value: {x: 0.5, y: 0.2, z: 0}
+    _ease: 7
+  - _duration: 0.4
+    _value: {x: -0.5, y: -0.2, z: 0}
     _ease: 7

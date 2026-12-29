@@ -17,3 +17,6 @@ MonoBehaviour:
   - _duration: 2
     _value: {x: -0.1, y: 0, z: 0}
     _ease: 7
+  - _duration: 0.5
+    _value: {x: 0.1, y: 0, z: 0}
+    _ease: 7
