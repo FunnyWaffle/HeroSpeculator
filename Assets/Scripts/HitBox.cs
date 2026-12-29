@@ -7,19 +7,19 @@ namespace Assets.Scripts
     {
         private IDamageable _damageable;
 
-        public Allie _allie { get; private set; }
+        public Allie Allie { get; private set; }
 
         public void Initialize(
             IDamageable damageable,
             Allie allie)
         {
             _damageable = damageable;
-            _allie = allie;
+            Allie = allie;
         }
 
         public bool TryTakeHit(float damage, Allie allie)
         {
-            if (_allie == allie)
+            if (Allie == allie)
                 return false;
 
             _damageable.TakeDamage(damage);

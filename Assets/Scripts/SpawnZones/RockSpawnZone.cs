@@ -23,11 +23,6 @@ namespace Assets.Scripts.SpawnZones
             return true;
         }
 
-        protected override void InitializeObject(Rock rock)
-        {
-
-        }
-
         protected override void OnObjectRespawned(Rock rock)
         {
             if (_reserved.Contains(rock))

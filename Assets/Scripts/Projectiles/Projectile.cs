@@ -104,9 +104,9 @@ namespace Assets.Scripts.Projectiles
             return ImpactResult.Consume;
         }
 
-        protected sealed override void OnDisabled()
+        protected sealed override void OnDisable()
         {
-            base.OnDisabled();
+            base.OnDisable();
             ResetProjectile();
             OnProjectileDisabled();
         }
@@ -115,7 +115,7 @@ namespace Assets.Scripts.Projectiles
 
         protected bool IsEnemy(HitBox hitBox)
         {
-            return hitBox._allie != _allie;
+            return hitBox.Allie != _allie;
         }
 
         private void ResetProjectile()

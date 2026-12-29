@@ -12,7 +12,7 @@ namespace Assets.Scripts.Timers
         private bool _isReadyFromPreviousFrame;
         private bool _isNotExpired;
 
-        public Timer(float duration)
+        public Timer(float duration = 0f)
         {
             _duration = duration;
         }

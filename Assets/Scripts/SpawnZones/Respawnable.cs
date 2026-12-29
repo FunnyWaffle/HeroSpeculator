@@ -10,7 +10,7 @@ namespace Assets.Scripts.SpawnZones
         public void Despawn()
         {
             gameObject.SetActive(false);
-            OnDisabled();
+            OnDisable();
             Despawned?.Invoke(this);
         }
 
@@ -18,6 +18,7 @@ namespace Assets.Scripts.SpawnZones
         {
             gameObject.SetActive(true);
             SetPosition(position);
+            OnRespawn();
         }
 
         public void SetPosition(Vector3 newPosition)
@@ -25,6 +26,7 @@ namespace Assets.Scripts.SpawnZones
             transform.position = newPosition;
         }
 
-        protected virtual void OnDisabled() { }
+        protected virtual void OnRespawn() { }
+        protected virtual void OnDisable() { }
     }
 }

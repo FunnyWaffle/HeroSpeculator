@@ -47,7 +47,9 @@ namespace Assets.Scripts.SpawnZones
             return position;
         }
 
-        protected abstract void InitializeObject(T @object);
+        protected virtual void InitializeObject(T @object) { }
+
+        protected virtual void OnObjectRespawned(T @object) { }
 
         private void RespawnObject(Respawnable sender)
         {
@@ -55,7 +57,5 @@ namespace Assets.Scripts.SpawnZones
             sender.Respawn(position);
             OnObjectRespawned((T)sender);
         }
-
-        protected abstract void OnObjectRespawned(T @object);
     }
 }
