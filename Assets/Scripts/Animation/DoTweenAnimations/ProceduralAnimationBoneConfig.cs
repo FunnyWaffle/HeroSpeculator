@@ -12,12 +12,11 @@ namespace Assets.Scripts.Animation.DoTweenAnimations
         [SerializeField] private Transform[] _bonesToCompensationRotation;
 
         public Transform Bone => _bone;
-        public ProceduralAnimationSequenceElement[] DisplacementSequence
-            => _data.DisplacementSequence;
+
         public Vector3 InitialRotation { get; private set; }
-        public Transform[] BonesToCompensationRotation
-            => _bonesToCompensationRotation;
-        public float TotalDuration => _data.TotalDuration;
+        public float Duration => _data.Duration;
+        public float KeyTime => _data.KeyTime;
+        public bool HasKey => _data.HasKey;
 
         public void Initialize()
         {
@@ -44,6 +43,13 @@ namespace Assets.Scripts.Animation.DoTweenAnimations
             out Transform[] bones)
         {
             bones = _bonesToCompensationDisplacement;
+            return ValidateCollection(bones);
+        }
+
+        public bool TryGetRotationCompensationBones(
+            out Transform[] bones)
+        {
+            bones = _bonesToCompensationRotation;
             return ValidateCollection(bones);
         }
 
