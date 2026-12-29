@@ -1,4 +1,5 @@
 ﻿using Assets.Scripts.Abilities;
+using Assets.Scripts.NPCs;
 using System;
 using UnityEngine;
 

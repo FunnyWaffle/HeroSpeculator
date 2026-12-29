@@ -1,5 +1,6 @@
 ﻿using Assets.Scripts.Abilities;
 using Assets.Scripts.Heroes.Control;
+using Assets.Scripts.NPCs;
 using UnityEngine;
 
 namespace Assets.Scripts.Heroes.HeroSpecializations
